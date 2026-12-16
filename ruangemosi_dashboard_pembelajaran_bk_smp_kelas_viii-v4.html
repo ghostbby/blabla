@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuangEmosi — Dashboard Pembelajaran & BK SMP Kelas VIII</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #eff6ff 100%);
+            min-height: 100vh;
+        }
+        /* Animasi halus untuk transisi tab dan drawer */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header & Navbar -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-teal-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-teal-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-heart-pulse text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 block leading-none">
+                        Ruang<span class="text-teal-600">Emosi</span>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-500 block mt-0.5">Bimbingan & Konseling • SMP Kelas VIII</span>
+                </div>
+            </button>
+
+            <!-- Status Singkat & Tombol Garis 3 (Hamburger Menu) di Kanan Atas -->
+            <div class="flex items-center gap-3">
+                <span id="header-role-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                    <i class="fa-solid fa-user-graduate"></i> Mode Siswa
+                </span>
+
+                <!-- Tombol Garis 3 di Kanan Atas -->
+                <button id="hamburger-btn" onclick="toggleDrawer()" aria-label="Buka Menu Navigasi"
+                    class="p-2.5 rounded-2xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200 hover:border-teal-200 transition-all flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <span class="text-xs font-semibold hidden sm:inline pl-1">Menu</span>
+                    <div class="w-6 h-6 flex flex-col justify-center items-center gap-1.5">
+                        <span class="w-5 h-0.5 bg-current rounded-full transition-all"></span>
+                        <span class="w-5 h-0.5 bg-current rounded-full transition-all"></span>
+                        <span class="w-5 h-0.5 bg-current rounded-full transition-all"></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Backdrop Drawer -->
+    <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+
+    <!-- Menu Drawer Kanan (Dari Tombol Garis 3) -->
+    <aside id="nav-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-50 shadow-2xl border-l border-slate-100 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-teal-50 to-emerald-50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-compass text-sm"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-slate-900 text-base">Navigasi Utama</h2>
+                    <p class="text-xs text-slate-500">Pilih ruang belajarmu</p>
+                </div>
+            </div>
+            <button onclick="closeDrawer()" class="w-9 h-9 rounded-xl bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+            <!-- 1. Beranda -->
+            <button onclick="navigateTo('beranda')" data-nav="beranda"
+                class="nav-item w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left font-medium transition-all hover:bg-teal-50 text-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-teal-100/80 text-teal-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm">Beranda</div>
+                    <div class="text-xs text-slate-500">Check-in perasaan & ringkasan</div>
+                </div>
+            </button>
+
+            <!-- 2. Media Pembelajaran (Satu Klik Semua Media) -->
+            <button onclick="navigateTo('media')" data-nav="media"
+                class="nav-item w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left font-medium transition-all hover:bg-teal-50 text-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-sm">Media Pembelajaran</span>
+                        <span id="drawer-media-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">5</span>
+                    </div>
+                    <div class="text-xs text-slate-500">Video, E-Book, Infografis & Game</div>
+                </div>
+            </button>
+
+            <!-- 3. Bank Soal -->
+            <button onclick="navigateTo('soal')" data-nav="soal"
+                class="nav-item w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left font-medium transition-all hover:bg-teal-50 text-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-sm">Bank Soal</span>
+                        <span id="drawer-soal-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">6</span>
+                    </div>
+                    <div class="text-xs text-slate-500">Latihan pemahaman & refleksi</div>
+                </div>
+            </button>
+
+            <!-- 4. Kelas Digital (LMS) -->
+            <button onclick="navigateTo('lms')" data-nav="lms"
+                class="nav-item w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left font-medium transition-all hover:bg-teal-50 text-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-sm">Kelas Digital (LMS)</span>
+                        <i id="drawer-lms-lock" class="fa-solid fa-lock text-xs text-indigo-500"></i>
+                    </div>
+                    <div class="text-xs text-slate-500">Ruang tugas & diskusi kelas</div>
+                </div>
+            </button>
+
+            <div class="my-3 border-t border-slate-100"></div>
+
+            <!-- 5. Dashboard Guru -->
+            <button onclick="navigateTo('guru')" data-nav="guru"
+                class="nav-item w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left font-medium transition-all bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 text-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm text-emerald-900">Dashboard Guru</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">Admin</span>
+                    </div>
+                    <div class="text-xs text-slate-500">Edit materi, soal & HTML LMS</div>
+                </div>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 bg-slate-50/70 text-center">
+            <p class="text-xs text-slate-500">RuangEmosi • Layanan BK Digital SMP</p>
+        </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: BERANDA                                        -->
+        <!-- ========================================================= -->
+        <section id="view-beranda" class="view-section fade-in space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-teal-100 shadow-sm relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-teal-50 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute right-20 -bottom-16 w-40 h-40 bg-sky-50 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 mb-4">
+                        <i class="fa-solid fa-sparkles"></i> Layanan Bimbingan & Konseling • Kelas VIII
+                    </span>
+                    <h1 id="hero-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 leading-tight">
+                        Selamat Datang di <span class="text-teal-600">RuangEmosi</span>!
+                    </h1>
+                    <p id="hero-subtitle" class="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Ruang aman untuk mengenali perasaanmu hari ini, belajar mengelola emosi dengan bijak, serta menyiapkan langkah pengembangan diri sejak SMP.
+                    </p>
+
+                    <!-- Tombol Akses Cepat -->
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="navigateTo('media')" class="px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-md shadow-teal-600/20 flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-play-circle"></i> Buka Media Pembelajaran
+                        </button>
+                        <button onclick="openGameDirectly()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-gamepad"></i> Mainkan Game RuangEmosi
+                        </button>
+                        <button onclick="navigateTo('soal')" class="px-5 py-3 rounded-2xl bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 hover:border-amber-300 font-semibold text-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-pen-to-square text-amber-500"></i> Kerjakan Bank Soal
+                        </button>
+                        <button onclick="navigateTo('lms')" class="px-5 py-3 rounded-2xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 border border-slate-200 hover:border-indigo-300 font-semibold text-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-lock text-indigo-500"></i> Masuk Kelas Digital (LMS)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Check-in Perasaan & Pelacak Progres -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Check-in Perasaan (7 Kolom) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Bagaimana Perasaanmu Hari Ini?</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Pilih salah satu kondisi yang paling menggambarkan dirimu saat ini.</p>
+                        </div>
+                        <span class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                            <i class="fa-regular fa-face-smile-beam text-xl"></i>
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="selectMood('senang')" id="mood-senang"
+                            class="mood-btn p-4 rounded-2xl border-2 border-slate-100 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/60 transition-all text-center flex flex-col items-center gap-2">
+                            <span class="text-3xl">😄</span>
+                            <span class="text-xs font-bold text-slate-700">Senang & Semangat</span>
+                        </button>
+
+                        <button onclick="selectMood('tenang')" id="mood-tenang"
+                            class="mood-btn p-4 rounded-2xl border-2 border-slate-100 hover:border-sky-300 bg-slate-50/50 hover:bg-sky-50/60 transition-all text-center flex flex-col items-center gap-2">
+                            <span class="text-3xl">😌</span>
+                            <span class="text-xs font-bold text-slate-700">Cukup Tenang</span>
+                        </button>
+
+                        <button onclick="selectMood('lelah')" id="mood-lelah"
+                            class="mood-btn p-4 rounded-2xl border-2 border-slate-100 hover:border-amber-300 bg-slate-50/50 hover:bg-amber-50/60 transition-all text-center flex flex-col items-center gap-2">
+                            <span class="text-3xl">😔</span>
+                            <span class="text-xs font-bold text-slate-700">Sedikit Lelah</span>
+                        </button>
+
+                        <button onclick="selectMood('kesal')" id="mood-kesal"
+                            class="mood-btn p-4 rounded-2xl border-2 border-slate-100 hover:border-rose-300 bg-slate-50/50 hover:bg-rose-50/60 transition-all text-center flex flex-col items-center gap-2">
+                            <span class="text-3xl">😣</span>
+                            <span class="text-xs font-bold text-slate-700">Kesal / Cemas</span>
+                        </button>
+                    </div>
+
+                    <!-- Kotak Respons Empatik -->
+                    <div id="mood-response" class="mt-4 p-4 rounded-2xl bg-teal-50/80 border border-teal-200/80 text-sm text-teal-900 hidden">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-hand-holding-heart text-teal-600 mt-1 text-base"></i>
+                            <div>
+                                <p id="mood-response-title" class="font-bold text-teal-950"></p>
+                                <p id="mood-response-text" class="text-xs sm:text-sm text-teal-800 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pelacak Progres Belajar (5 Kolom) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="font-display font-bold text-lg text-slate-900">Progres Belajarmu</h2>
+                                <p class="text-xs sm:text-sm text-slate-500">Pantau aktivitas eksplorasi & latihanmu</p>
+                            </div>
+                            <span class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                <i class="fa-solid fa-chart-line text-lg"></i>
+                            </span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Progres Media -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                                <div class="flex justify-between items-center text-sm mb-1.5">
+                                    <span class="font-semibold text-slate-700">Media Pembelajaran Dibuka</span>
+                                    <span id="progress-media-label" class="font-bold text-teal-600">0 / 5</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="progress-media-bar" class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Progres Bank Soal -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                                <div class="flex justify-between items-center text-sm mb-1.5">
+                                    <span class="font-semibold text-slate-700">Latihan Bank Soal</span>
+                                    <span id="progress-soal-label" class="font-bold text-amber-600">0 / 6</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="progress-soal-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span>Gunakan tombol <strong class="text-slate-700">☰ Menu</strong> di kanan atas untuk berpindah ruang.</span>
+                        <button onclick="resetStudentProgress()" class="text-rose-500 hover:underline font-medium">Reset Progres</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: MEDIA PEMBELAJARAN TERPADU (SATU KLIK)          -->
+        <!-- ========================================================= -->
+        <section id="view-media" class="view-section hidden fade-in space-y-6">
+            <!-- Header Halaman Media -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-sky-600 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-layer-group"></i> Pusat Sumber Belajar Terpadu
+                    </div>
+                    <h2 class="font-display font-extrabold text-2xl text-slate-900">Media Pembelajaran RuangEmosi</h2>
+                    <p class="text-sm text-slate-500 mt-1">Semua media (Video Animasi, E-Book, Infografis, Game RuangEmosi, dan Dokumen) terkumpul dalam satu halaman.</p>
+                </div>
+                <button onclick="navigateTo('beranda')" class="self-start sm:self-center px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <!-- Tab / Navigasi Cepat Semua Media (Satu Klik Pindah Antar Media) -->
+            <div id="media-tabs-container" class="flex gap-2.5 overflow-x-auto pb-2">
+                <!-- Di-render dinamis oleh JS -->
+            </div>
+
+            <!-- Area Penampil Media Aktif (Interactive Viewer) -->
+            <div id="media-viewer-card" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <!-- Di-render dinamis oleh JS -->
+            </div>
+
+            <!-- Daftar Semua Kartu Media (Overview) -->
+            <div>
+                <h3 class="font-display font-bold text-base text-slate-800 mb-3 px-1">Daftar Lengkap Media Pembelajaran</h3>
+                <div id="media-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Di-render dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: BANK SOAL INTERAKTIF                           -->
+        <!-- ========================================================= -->
+        <section id="view-soal" class="view-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-clipboard-check"></i> Evaluasi & Refleksi Diri
+                    </div>
+                    <h2 class="font-display font-extrabold text-2xl text-slate-900">Bank Soal Pengelolaan Emosi</h2>
+                    <p class="text-sm text-slate-500 mt-1">Pilih jawaban yang paling bijak untuk setiap studi kasus dan lihat pembahasannya secara langsung.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold">
+                        Skor: <span id="quiz-score-display">0</span> / <span id="quiz-total-display">6</span>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-rotate-right"></i> Ulangi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Container Daftar Soal -->
+            <div id="quiz-container" class="space-y-4">
+                <!-- Di-render dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4: KELAS DIGITAL (LMS) DENGAN GERBANG PASSWORD     -->
+        <!-- ========================================================= -->
+        <section id="view-lms" class="view-section hidden fade-in space-y-6">
+            <!-- Gerbang Login Password LMS -->
+            <div id="lms-gate" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-indigo-100 shadow-lg text-center my-6">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Akses Kelas Digital (LMS)</h2>
+                <p class="text-sm text-slate-500 mt-2">
+                    Ruang Kelas Digital dilindungi kata sandi. Masukkan kata sandi kelas yang diberikan oleh Guru BK untuk melanjutkan.
+                </p>
+
+                <form onsubmit="handleLmsLogin(event)" class="mt-6 space-y-4 text-left">
+                    <div>
+                        <label for="lms-password-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Kelas</label>
+                        <div class="relative">
+                            <input type="password" id="lms-password-input" required placeholder="Masukkan password kelas..."
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition-all">
+                            <button type="button" onclick="togglePasswordVisibility('lms-password-input')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Petunjuk default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">1234</code></p>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Kelas Digital
+                    </button>
+                </form>
+            </div>
+
+            <!-- Konten Kelas Digital (Tampil setelah lolos password) -->
+            <div id="lms-content-area" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-6 border border-indigo-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                            <i class="fa-solid fa-lock-open"></i> Terverifikasi • Ruang Kelas Aktif
+                        </div>
+                        <h2 id="lms-display-title" class="font-display font-extrabold text-2xl text-slate-900">Kelas Digital BK — SMP Kelas VIII</h2>
+                        <p id="lms-display-desc" class="text-sm text-slate-500 mt-1">Silakan ikuti instruksi, kumpulkan tugas refleksi, dan diskusikan materi bersama guru.</p>
+                    </div>
+                    <button onclick="lockLms()" class="self-start sm:self-center px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-2 transition-colors">
+                        <i class="fa-solid fa-lock"></i> Kunci / Keluar LMS
+                    </button>
+                </div>
+
+                <!-- Wadah Render HTML / Link / File LMS dari Pengaturan Guru -->
+                <div id="lms-render-box" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden min-h-[420px]">
+                    <!-- Di-render dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 5: DASHBOARD GURU (EDITOR MATERI, SOAL & LMS)     -->
+        <!-- ========================================================= -->
+        <section id="view-guru" class="view-section hidden fade-in space-y-6">
+            <!-- Gerbang Login Guru -->
+            <div id="guru-gate" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-lg text-center my-6">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Login Dashboard Guru</h2>
+                <p class="text-sm text-slate-500 mt-2">
+                    Masuk sebagai Guru BK / Admin untuk mengelola materi pembelajaran, mengedit HTML LMS, menambah file, dan memperbarui bank soal.
+                </p>
+
+                <form onsubmit="handleGuruLogin(event)" class="mt-6 space-y-4 text-left">
+                    <div>
+                        <label for="guru-password-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password Guru</label>
+                        <div class="relative">
+                            <input type="password" id="guru-password-input" required placeholder="Masukkan password guru..."
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition-all">
+                            <button type="button" onclick="togglePasswordVisibility('guru-password-input')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">guru123</code></p>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Buka Panel Kontrol Guru
+                    </button>
+                </form>
+            </div>
+
+            <!-- Panel Utama Dashboard Guru -->
+            <div id="guru-panel" class="hidden space-y-6">
+                <!-- Header Dashboard Guru & Tombol Aksi Global -->
+                <div class="bg-white rounded-3xl p-6 border border-emerald-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2">
+                            <i class="fa-solid fa-circle-check"></i> Mode Editor Guru Aktif
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl text-slate-900">Dashboard Pengelolaan RuangEmosi</h2>
+                        <p class="text-sm text-slate-500 mt-1">Ubah materi, sisipkan HTML/Link/File LMS, atau kelola Bank Soal. Semua perubahan langsung tersimpan di perangkat ini.</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="exportStandaloneHtml()" class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition-all" title="Unduh file HTML lengkap dengan semua perubahan untuk di-upload ke GitHub">
+                            <i class="fa-solid fa-file-export"></i> Unduh HTML Lengkap (GitHub)
+                        </button>
+                        <button onclick="confirmResetDefault()" class="px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Awal
+                        </button>
+                        <button onclick="logoutGuru()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 text-xs font-bold flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar Guru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi Dashboard Guru -->
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <button onclick="switchGuruTab('media')" id="gtab-media" class="guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-emerald-600 text-white shadow-sm flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-photo-film"></i> 1. Kelola Media Pembelajaran
+                    </button>
+                    <button onclick="switchGuruTab('lms')" id="gtab-lms" class="guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-code"></i> 2. Edit HTML & Akses LMS
+                    </button>
+                    <button onclick="switchGuruTab('soal')" id="gtab-soal" class="guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-list-check"></i> 3. Kelola Bank Soal
+                    </button>
+                    <button onclick="switchGuruTab('pengaturan')" id="gtab-pengaturan" class="guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-key"></i> 4. Pengaturan Umum & Sandi
+                    </button>
+                </div>
+
+                <!-- TAB 1: KELOLA MEDIA PEMBELAJARAN -->
+                <div id="guru-section-media" class="guru-section space-y-6">
+                    <!-- Form Tambah / Edit Media -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="media-form-title" class="font-display font-bold text-lg text-slate-900">Tambah / Edit Media Pembelajaran</h3>
+                            <button type="button" id="cancel-edit-media-btn" onclick="resetMediaForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+                                Batal Edit (Buat Baru)
+                            </button>
+                        </div>
+
+                        <form id="guru-media-form" onsubmit="saveMediaItem(event)" class="space-y-4">
+                            <input type="hidden" id="edit-media-id" value="">
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Media *</label>
+                                    <input type="text" id="media-input-title" required placeholder="Contoh: D. Game Interaktif"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori / Label</label>
+                                    <select id="media-input-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none bg-white">
+                                        <option value="Video Animasi">Video Animasi</option>
+                                        <option value="E-Book Interaktif">E-Book Interaktif</option>
+                                        <option value="Infografis">Infografis</option>
+                                        <option value="Game Interaktif">Game Interaktif</option>
+                                        <option value="Dokumen / File">Dokumen / File</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Sumber Materi *</label>
+                                    <select id="media-input-sourceType" onchange="toggleMediaSourceInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none bg-white">
+                                        <option value="url">Link URL / Embed (YouTube, Canva, Drive, Web)</option>
+                                        <option value="html">Kode HTML Kustom Langsung</option>
+                                        <option value="file">Upload File Lokal (PDF, Gambar, HTML, Dokumen)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat Materi</label>
+                                <input type="text" id="media-input-desc" required placeholder="Jelaskan secara singkat isi materi ini untuk siswa..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                            </div>
+
+                            <!-- Input Tipe URL -->
+                            <div id="source-box-url">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Link URL / Tautan Embed</label>
+                                <input type="url" id="media-input-url" placeholder="https://ghostbby.github.io/gameruangemosi/"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                                <p class="text-[11px] text-slate-500 mt-1">Tips: Link YouTube biasa (youtube.com/watch?v=...) otomatis dikonversi menjadi embed pemutar video.</p>
+                            </div>
+
+                            <!-- Input Tipe HTML -->
+                            <div id="source-box-html" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kode HTML / Embed Iframe Kustom</label>
+                                <textarea id="media-input-html" rows="5" placeholder="<div style='padding:20px'>...</div> atau <iframe src='...'></iframe>"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs focus:border-emerald-500 outline-none"></textarea>
+                            </div>
+
+                            <!-- Input Tipe Upload File -->
+                            <div id="source-box-file" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih File dari Perangkat (PDF, Gambar PNG/JPG, HTML, atau Dokumen)</label>
+                                <input type="file" id="media-input-file" accept=".html,.htm,.pdf,.png,.jpg,.jpeg,.gif,.svg,.txt,.doc,.docx"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-dashed border-emerald-400 bg-emerald-50/40 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
+                                <p id="media-file-status" class="text-xs text-slate-500 mt-1.5">Maksimal ukuran disarankan 3MB agar penyimpanan browser tetap ringan.</p>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-floppy-disk"></i> Simpan Media Pembelajaran
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Media yang Sudah Ada -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Daftar Media Pembelajaran Saat Ini</h3>
+                        <div id="guru-media-list" class="space-y-3">
+                            <!-- Di-render dinamis oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: EDIT HTML & AKSES LMS -->
+                <div id="guru-section-lms" class="guru-section hidden space-y-6">
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Pengaturan & Editor Kelas Digital (LMS)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mb-5">Atur judul, kata sandi masuk siswa, serta isi halaman LMS menggunakan Link Eksternal, Kode HTML langsung, atau unggah file HTML/PDF.</p>
+
+                        <form onsubmit="saveLmsSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Ruang LMS</label>
+                                    <input type="text" id="guru-lms-title" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Password Akses LMS untuk Siswa *</label>
+                                    <input type="text" id="guru-lms-password" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:border-emerald-500 outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi / Instruksi Kelas</label>
+                                <input type="text" id="guru-lms-desc"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mode Tampilan Konten LMS</label>
+                                <select id="guru-lms-mode" onchange="toggleLmsEditorMode()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none bg-white">
+                                    <option value="html">Kode HTML Kustom (Bisa edit langsung atau upload file .html)</option>
+                                    <option value="url">Embed Link URL Eksternal (Google Sites, Padlet, Form, dll.)</option>
+                                    <option value="file">Upload File Dokumen / PDF / Gambar untuk LMS</option>
+                                </select>
+                            </div>
+
+                            <!-- Mode HTML LMS -->
+                            <div id="lms-editor-html-box" class="space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-bold text-slate-700">Kode HTML Halaman LMS</label>
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-import"></i> Impor dari File .HTML
+                                        <input type="file" accept=".html,.htm" onchange="importHtmlFileToLms(event)" class="hidden">
+                                    </label>
+                                </div>
+                                <textarea id="guru-lms-html" rows="10"
+                                    class="w-full px-4 py-3 rounded-2xl border border-slate-200 font-mono text-xs bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none"></textarea>
+                            </div>
+
+                            <!-- Mode URL LMS -->
+                            <div id="lms-editor-url-box" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">URL Tautan LMS</label>
+                                <input type="url" id="guru-lms-url" placeholder="https://..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none">
+                            </div>
+
+                            <!-- Mode File LMS -->
+                            <div id="lms-editor-file-box" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah File untuk Ditampilkan di LMS</label>
+                                <input type="file" id="guru-lms-file" accept=".pdf,.png,.jpg,.jpeg,.html,.htm"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-dashed border-indigo-400 bg-indigo-50/40 text-sm">
+                                <p id="guru-lms-file-info" class="text-xs text-slate-500 mt-1"></p>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan LMS
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 3: KELOLA BANK SOAL -->
+                <div id="guru-section-soal" class="guru-section hidden space-y-6">
+                    <!-- Form Tambah Soal Baru -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Tambah Soal Baru ke Bank Soal</h3>
+                        <form onsubmit="addNewQuestion(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Studi Kasus *</label>
+                                <textarea id="new-q-text" rows="2" required placeholder="Tuliskan pertanyaan atau situasi kasus untuk siswa..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none"></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan A *</label>
+                                    <input type="text" id="new-q-opt0" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan B *</label>
+                                    <input type="text" id="new-q-opt1" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan C *</label>
+                                    <input type="text" id="new-q-opt2" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan D *</label>
+                                    <input type="text" id="new-q-opt3" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban Benar</label>
+                                    <select id="new-q-answer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                        <option value="0">Pilihan A</option>
+                                        <option value="1">Pilihan B</option>
+                                        <option value="2">Pilihan C</option>
+                                        <option value="3">Pilihan D</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pembahasan / Umpan Balik *</label>
+                                    <input type="text" id="new-q-exp" required placeholder="Penjelasan mengapa jawaban tersebut tepat..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-plus"></i> Tambah ke Bank Soal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Soal Aktif -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Daftar Soal Aktif</h3>
+                        <div id="guru-soal-list" class="space-y-3">
+                            <!-- Di-render dinamis oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PENGATURAN UMUM & SANDI -->
+                <div id="guru-section-pengaturan" class="guru-section hidden space-y-6">
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Identitas Halaman & Keamanan Guru</h3>
+                        <form onsubmit="saveGeneralSettings(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Subjudul Sambutan Beranda</label>
+                                <textarea id="set-hero-subtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Ubah Password Dashboard Guru</label>
+                                <input type="text" id="set-guru-password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                            </div>
+                            <button type="submit" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+                                Simpan Pengaturan Umum
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Konfirmasi Reset (Pengganti confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Kembalikan ke Pengaturan Awal?</h3>
+            <p class="text-sm text-slate-600 mt-2">Semua perubahan materi, soal, dan HTML LMS yang tersimpan di browser ini akan dikembalikan ke data bawaan RuangEmosi.</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+                <button onclick="executeResetDefault()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Ya, Reset Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA JAVASCRIPT & PENYIMPANAN DINAMIS                   -->
+    <!-- ========================================================= -->
+    <script id="app-state-script">
+        const GAME_RUANG_EMOSI_URL = "https://ghostbby.github.io/gameruangemosi/";
+
+        // Data Bawaan (Default) Aplikasi RuangEmosi
+        const DEFAULT_APP_DATA = {
+            heroSubtitle: "Ruang aman untuk mengenali perasaanmu hari ini, belajar mengelola emosi dengan bijak, serta menyiapkan langkah pengembangan diri sejak SMP.",
+            guruPassword: "guru123",
+            lms: {
+                title: "Kelas Digital BK — SMP Kelas VIII",
+                desc: "Ruang diskusi, lembar refleksi diri, dan pengumpulan tugas Bimbingan & Konseling.",
+                password: "1234",
+                mode: "html", // 'html' | 'url' | 'file'
+                url: "",
+                fileData: "",
+                fileName: "",
+                fileType: "",
+                htmlContent: `<div style="padding: 28px; font-family: 'Inter', sans-serif; color: #1e293b;">
+  <div style="background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%); border: 1px solid #c7d2fe; border-radius: 20px; padding: 24px; margin-bottom: 24px;">
+    <span style="display:inline-block; background:#4f46e5; color:white; font-size:11px; font-weight:700; padding:4px 12px; border-radius:99px; margin-bottom:10px;">AGENDA MINGGU INI</span>
+    <h3 style="margin:0 0 8px 0; font-size:20px; font-weight:800; color:#1e1b4b;">Topik: Mengenali Pemicu Emosi & Teknik Jeda 10 Detik</h3>
+    <p style="margin:0; font-size:14px; color:#475569; line-height:1.6;">Halo siswa kelas VIII! Setelah mempelajari media pembelajaran, silakan kerjakan aktivitas refleksi di bawah ini atau ikuti tautan kelas yang telah disiapkan guru.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+    <div style="border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; background: #ffffff;">
+      <h4 style="margin:0 0 8px 0; font-size:15px; font-weight:700; color:#0f766e;">1. Jurnal Emosi Harian</h4>
+      <p style="margin:0 0 14px 0; font-size:13px; color:#64748b;">Catat 1 peristiwa hari ini yang memicu emosimu dan bagaimana cara kamu meresponsnya.</p>
+      <div style="background:#f8fafc; padding:12px; border-radius:12px; font-size:12px; color:#334155;">
+        <strong>Format:</strong> Situasi &rarr; Perasaan &rarr; Pikiran &rarr; Tindakan Bijak
+      </div>
+    </div>
+
+    <div style="border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; background: #ffffff;">
+      <h4 style="margin:0 0 8px 0; font-size:15px; font-weight:700; color:#4338ca;">2. Diskusi Kelompok Sebaya</h4>
+      <p style="margin:0 0 14px 0; font-size:13px; color:#64748b;">Berbagi pengalaman positif dalam menjaga komunikasi asertif dengan teman di sekolah.</p>
+      <div style="background:#eef2ff; padding:12px; border-radius:12px; font-size:12px; color:#3730a3;">
+        <strong>Catatan Guru:</strong> Gunakan bahasa yang santun dan saling menghargai.
+      </div>
+    </div>
+  </div>
+</div>`
+            },
+            mediaList: [
+                {
+                    id: "m1",
+                    title: "A. Video Animasi",
+                    category: "Video Animasi",
+                    desc: "Video interaktif pembelajaran BK Kelas VIII tentang mengenali emosi, menenangkan diri, dan menyampaikan perasaan secara jujur serta sopan.",
+                    sourceType: "html",
+                    url: "6b20d9583c7f139f8deacbb3.html",
+                    htmlContent: `<div class="space-y-4">
+                        <div class="p-4 sm:p-5 bg-gradient-to-r from-teal-50 via-emerald-50 to-sky-50 border border-teal-100 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                    <i class="fa-solid fa-film"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Pratinjau Video Interaktif Terisi</p>
+                                    <p class="text-xs sm:text-sm text-slate-700 font-medium">Pratinjau interaktif langsung tampil di bawah; Anda juga dapat beralih ke file <code class="bg-white px-1.5 py-0.5 rounded border text-slate-800">6b20d9583c7f139f8deacbb3.html</code>.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                <button type="button" onclick="var f=document.getElementById('animasi-interaktif-frame'); f.removeAttribute('srcdoc'); f.src='6b20d9583c7f139f8deacbb3.html';"
+                                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play"></i> Muat File H5P Lokal
+                                </button>
+                                <a href="6b20d9583c7f139f8deacbb3.html" target="_blank" rel="noopener noreferrer"
+                                    class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs">
+                                    <i class="fa-solid fa-up-right-from-square"></i> Tab Baru
+                                </a>
+                            </div>
+                        </div>
+                        <div class="w-full h-[540px] sm:h-[600px] bg-slate-900 rounded-2xl overflow-hidden border border-slate-200">
+                            <iframe id="animasi-interaktif-frame" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .card { max-width: 780px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+    .top { background: linear-gradient(135deg, #0d9488, #0284c7); padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .badge { background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+    .title { margin: 6px 0 0; font-size: 18px; font-weight: 800; }
+    .body { padding: 20px 22px; }
+    .scene { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .scene-tag { font-size: 11px; font-weight: 700; color: #2dd4bf; text-transform: uppercase; }
+    .dialogue { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #e2e8f0; }
+    .choices { display: grid; gap: 10px; }
+    button.choice { width: 100%; text-align: left; background: #1e293b; border: 1px solid #475569; color: #f1f5f9; padding: 12px 14px; border-radius: 12px; font-size: 13px; cursor: pointer; transition: .15s; }
+    button.choice:hover { border-color: #2dd4bf; background: #134e4a; }
+    .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; display: none; }
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; }
+    .btn-next { background: #14b8a6; color: #042f2e; font-weight: 800; border: 0; padding: 9px 16px; border-radius: 10px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div class=&quot;top&quot;&gt;
+      &lt;div&gt;
+        &lt;span class=&quot;badge&quot;&gt;PRATINJAU VIDEO INTERAKTIF BK • KELAS VIII&lt;/span&gt;
+        &lt;h2 class=&quot;title&quot; id=&quot;stepTitle&quot;&gt;Adegan 1: Pemicu Kesal Saat Kerja Kelompok&lt;/h2&gt;
+      &lt;/div&gt;
+      &lt;span id=&quot;stepCounter&quot; style=&quot;font-size:12px;font-weight:700;&quot;&gt;1 / 3&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div class=&quot;scene&quot;&gt;
+        &lt;div class=&quot;scene-tag&quot; id=&quot;sceneLabel&quot;&gt;Skenario Interaktif&lt;/div&gt;
+        &lt;p class=&quot;dialogue&quot; id=&quot;sceneDialogue&quot;&gt;Kelompokmu harus presentasi 15 menit lagi, tetapi bagian slide milik teman belum selesai. Jantungmu berdebar dan wajah terasa panas. Apa yang kamu lakukan?&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;choices&quot; id=&quot;choicesBox&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;feedback&quot; id=&quot;feedbackBox&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;controls&quot;&gt;
+        &lt;span&gt;Tip: Jika file &lt;code&gt;6b20d9583c7f139f8deacbb3.html&lt;/code&gt; sudah ada di folder yang sama, klik tombol di atas untuk memuat paket penuh.&lt;/span&gt;
+        &lt;button class=&quot;btn-next&quot; onclick=&quot;nextStep()&quot;&gt;Adegan Berikutnya &amp;rarr;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+    const steps = [
+      {
+        title: &quot;Adegan 1: Pemicu Kesal Saat Kerja Kelompok&quot;,
+        label: &quot;Skenario 1 • Mengenali Emosi&quot;,
+        dialogue: &quot;Kelompokmu harus presentasi 15 menit lagi, tetapi bagian slide milik teman belum selesai. Kamu merasa kesal dan ingin marah. Respon awal mana yang paling tepat?&quot;,
+        choices: [
+          { text: &quot;A. Menghela napas pelan (teknik jeda) lalu cek bagian mana yang bisa dibantu dulu.&quot;, good: true, msg: &quot;Tepat! Menjeda reaksi emosi membantu kamu tetap fokus pada solusi presentasi.&quot; },
+          { text: &quot;B. Menyindir keras di depan kelas agar teman merasa malu.&quot;, good: false, msg: &quot;Kurang tepat: Sindiran keras memicu defensif dan memecah kerja sama tim.&quot; }
+        ]
+      },
+      {
+        title: &quot;Adegan 2: Menyampaikan Perasaan Secara Asertif&quot;,
+        label: &quot;Skenario 2 • Komunikasi Sehat&quot;,
+        dialogue: &quot;Setelah tenang, bagaimana cara menyampaikan perasaanmu kepada teman kelompok secara jujur tanpa menyalahkan?&quot;,
+        choices: [
+          { text: &quot;A. &quot;Aku merasa cemas waktu kita mepet. Bisa kita bagi poin penting berdua sekarang?&quot;&quot;, good: true, msg: &quot;Bagus sekali! Kalimat &#x27;Aku merasa...&#x27; menyampaikan emosi dengan jelas dan mengajak bekerja sama.&quot; },
+          { text: &quot;B. &quot;Terserah kamu saja, kalau nilainya jelek bukan salahku.&quot;&quot;, good: false, msg: &quot;Kurang tepat: Sikap lepas tangan membuat masalah belum terselesaikan.&quot; }
+        ]
+      },
+      {
+        title: &quot;Adegan 3: Refleksi Setelah Selesai&quot;,
+        label: &quot;Skenario 3 • Regulasi Diri&quot;,
+        dialogue: &quot;Presentasi sudah selesai. Apa langkah refleksi singkat yang membantu memperkuat pengelolaan emosimu?&quot;,
+        choices: [
+          { text: &quot;A. Mengapresiasi usaha diri sendiri dan mencatat cara menenangkan diri yang berhasil.&quot;, good: true, msg: &quot;Hebat! Refleksi diri memperkuat keterampilan regulasi emosi untuk situasi berikutnya.&quot; },
+          { text: &quot;B. Terus memikirkan kesalahan kecil sepanjang hari hingga sulit tidur.&quot;, good: false, msg: &quot;Kurang tepat: Merenungkan kekurangan secara berulang hanya menambah kelelahan mental.&quot; }
+        ]
+      }
+    ];
+    let idx = 0;
+    function renderStep() {
+      const s = steps[idx];
+      document.getElementById(&quot;stepTitle&quot;).textContent = s.title;
+      document.getElementById(&quot;stepCounter&quot;).textContent = (idx + 1) + &quot; / &quot; + steps.length;
+      document.getElementById(&quot;sceneLabel&quot;).textContent = s.label;
+      document.getElementById(&quot;sceneDialogue&quot;).textContent = s.dialogue;
+      const fb = document.getElementById(&quot;feedbackBox&quot;);
+      fb.style.display = &quot;none&quot;;
+      const box = document.getElementById(&quot;choicesBox&quot;);
+      box.innerHTML = &quot;&quot;;
+      s.choices.forEach(c =&gt; {
+        const btn = document.createElement(&quot;button&quot;);
+        btn.className = &quot;choice&quot;;
+        btn.textContent = c.text;
+        btn.onclick = () =&gt; {
+          fb.style.display = &quot;block&quot;;
+          fb.style.background = c.good ? &quot;rgba(16,185,129,.18)&quot; : &quot;rgba(244,63,94,.18)&quot;;
+          fb.style.border = c.good ? &quot;1px solid #10b981&quot; : &quot;1px solid #f43f5e&quot;;
+          fb.style.color = c.good ? &quot;#a7f3d0&quot; : &quot;#fecdd3&quot;;
+          fb.textContent = c.msg;
+        };
+        box.appendChild(btn);
+      });
+    }
+    function nextStep() {
+      idx = (idx + 1) % steps.length;
+      renderStep();
+    }
+    renderStep();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" title="Pratinjau Video Interaktif A. Video Animasi" class="w-full h-full border-0" allowfullscreen></iframe>
+                        </div>
+                    </div>`
+                },
+                {
+                    id: "m2",
+                    title: "B. E-Book Interaktif",
+                    category: "E-Book Interaktif",
+                    desc: "Panduan bacaan interaktif, studi kasus remaja, dan lembar refleksi diri mengenali spektrum emosi.",
+                    sourceType: "url",
+                    url: "https://ghostbby.github.io/EBOOK-INTERAKTIF/",
+                    htmlContent: ""
+                },
+                {
+                    id: "m3",
+                    title: "C. Infografis Interaktif",
+                    category: "Infografis",
+                    desc: "Peta visual langkah-langkah mengelola emosi secara terstruktur dengan teknik STOP dan pernapasan 4-7-8.",
+                    sourceType: "url",
+                    url: "https://ghostbby.github.io/INFOGRAFIS-INTERAKTIF/",
+                    htmlContent: ""
+                },
+                {
+                    id: "m4",
+                    title: "D. Game Interaktif",
+                    category: "Game Interaktif",
+                    desc: "Game interaktif RuangEmosi (https://ghostbby.github.io/gameruangemosi/) untuk melatih pengenalan dan pengelolaan emosi secara menyenangkan.",
+                    sourceType: "url",
+                    url: GAME_RUANG_EMOSI_URL,
+                    htmlContent: ""
+                },
+                {
+                    id: "m5",
+                    title: "E. Lembar Refleksi & Arah Karier",
+                    category: "Dokumen / File",
+                    desc: "Panduan mengenal potensi diri, minat belajar, dan pengelolaan stres menghadapi ujian di jenjang SMP.",
+                    sourceType: "html",
+                    url: "",
+                    htmlContent: `<div class="p-6 sm:p-8 bg-purple-50/50 rounded-2xl border border-purple-100">
+                        <div class="max-w-2xl mx-auto space-y-3">
+                            <h4 class="font-bold text-lg text-slate-900">Mengenal Kekuatan Diri & Cita-Cita Sejak Kelas VIII</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Kecerdasan emosi tidak hanya membantu dalam pergaulan, tetapi juga menjadi fondasi kesiapan karier di masa depan. Siswa yang mampu mengenali kelebihan dirinya akan lebih percaya diri menentukan pilihan studi lanjutan.
+                            </p>
+                            <div class="p-4 bg-white rounded-xl border border-purple-200/70 text-xs text-slate-700 space-y-1.5">
+                                <p class="font-bold text-purple-800">3 Pertanyaan Refleksi Diri:</p>
+                                <p>1. Kegiatan belajar atau hobi apa yang membuatku bersemangat?</p>
+                                <p>2. Bagaimana caraku bangkit ketika mengalami kegagalan nilai?</p>
+                                <p>3. Siapa orang dewasa (Guru BK / Orang Tua) yang bisa kuajak berdiskusi saat butuh bantuan?</p>
+                            </div>
+                        </div>
+                    </div>`
+                }
+            ],
+            questions: [
+                {
+                    id: "q1",
+                    question: "Saat kamu merasa sangat marah karena kesalahpahaman dengan teman di grup chat kelas, langkah pertama yang paling bijak dilakukan adalah...",
+                    options: [
+                        "Langsung membalas dengan huruf kapital agar teman tahu kita marah",
+                        "Berhenti mengetik sejenak, menarik napas dalam, dan menenangkan diri sebelum merespons",
+                        "Keluar dari grup chat tanpa penjelasan apa pun",
+                        "Menyebarkan tangkapan layar chat ke teman-teman lain"
+                    ],
+                    answer: 1,
+                    explanation: "Teknik jeda (STOP) dan menarik napas dalam membantu menurunkan ketegangan emosi sehingga kita tidak mengirim pesan yang akan disesali."
+                },
+                {
+                    id: "q2",
+                    question: "Manakah pernyataan yang termasuk komunikasi asertif saat menyampaikan rasa kecewa kepada teman?",
+                    options: [
+                        "\"Kamu selalu egois dan tidak pernah mau mendengarkan!\"",
+                        "\"Terserah kamu saja, aku tidak peduli lagi.\"",
+                        "\"Aku merasa kecewa ketika ideku belum sempat didengar tadi. Bolehkah kita diskusikan bersama?\"",
+                        "\"Lihat saja nanti, aku tidak akan membantumu lagi.\""
+                    ],
+                    answer: 2,
+                    explanation: "Komunikasi asertif menggunakan 'I-Message' (Saya merasa...) yang jujur mengungkapkan perasaan tanpa menyalahkan atau menyerang pribadi orang lain."
+                },
+                {
+                    id: "q3",
+                    question: "Mengapa mengenali dan memberi nama pada emosi yang sedang dirasakan (misalnya: 'aku sedang cemas') itu penting?",
+                    options: [
+                        "Agar kita bisa menyalahkan keadaan sekitar",
+                        "Membantu otak memahami kondisi diri sehingga lebih mudah memilih cara menenangkan diri yang tepat",
+                        "Supaya orang lain merasa kasihan kepada kita",
+                        "Karena emosi negatif harus segera dihilangkan secara paksa"
+                    ],
+                    answer: 1,
+                    explanation: "Menamai emosi (affect labeling) terbukti secara psikologis menurunkan aktivitas berlebih pada pusat emosi otak dan membantu regulasi diri."
+                },
+                {
+                    id: "q4",
+                    question: "Menjelang ujian semester, Rina merasa gugup dan takut nilainya turun. Sikap pengelolaan emosi yang sehat bagi Rina adalah...",
+                    options: [
+                        "Begadang semalaman tanpa istirahat karena panik",
+                        "Menghindari belajar sama sekali agar tidak memikirkan ujian",
+                        "Menerima rasa gugup sebagai hal wajar, membuat jadwal belajar bertahap, dan berdoa",
+                        "Membanding-bandingkan dirinya dengan teman hingga merasa minder"
+                    ],
+                    answer: 2,
+                    explanation: "Rasa gugup menjelang ujian adalah wajar. Mengubah rasa cemas menjadi rencana belajar yang teratur adalah bentuk coping stress yang positif."
+                },
+                {
+                    id: "q5",
+                    question: "Apa manfaat utama memiliki kecerdasan emosional (EQ) bagi siswa SMP dalam merencanakan masa depan dan karier?",
+                    options: [
+                        "Mampu bekerja sama dalam tim, tahan menghadapi tantangan, dan bijak mengambil keputusan",
+                        "Tidak pernah merasakan sedih atau kecewa seumur hidup",
+                        "Selalu mendapatkan nilai tertinggi tanpa perlu berusaha",
+                        "Bisa mengatur semua orang agar mengikuti keinginan kita"
+                    ],
+                    answer: 0,
+                    explanation: "Kecerdasan emosional mendukung kemampuan kolaborasi, resiliensi (daya lenting), dan pengambilan keputusan yang matang untuk masa depan."
+                },
+                {
+                    id: "q6",
+                    question: "Jika kamu mengalami masalah pribadi yang terasa berat dan mengganggu konsentrasi belajar di sekolah, langkah terbaik yang dapat dilakukan adalah...",
+                    options: [
+                        "Memendamnya sendirian hingga merasa tertekan",
+                        "Melampiaskannya dengan melanggar tata tertib sekolah",
+                        "Bercerita dan berkonsultasi dengan Guru BK atau orang tua yang dipercaya",
+                        "Menarik diri dari seluruh teman dan kegiatan sekolah"
+                    ],
+                    answer: 2,
+                    explanation: "Guru BK hadir sebagai sahabat siswa di sekolah untuk mendengarkan, menjaga kerahasiaan, dan membantu menemukan solusi terbaik."
+                }
+            ]
+        };
+
+        // State Aplikasi
+        const STORAGE_KEY = "ruang_emosi_app_data_v3";
+        const PROGRESS_KEY = "ruang_emosi_student_progress_v1";
+
+        let appData = loadAppData();
+        let studentProgress = loadStudentProgress();
+        let activeMediaId = appData.mediaList.length > 0 ? appData.mediaList[0].id : null;
+        let isLmsUnlocked = false;
+        let isGuruAuthenticated = false;
+
+        // Memuat Data Aplikasi dari localStorage atau Default
+        function loadAppData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Pastikan item game m4 selalu mengarah ke GAME_RUANG_EMOSI_URL jika belum diubah khusus
+                    if (Array.isArray(parsed.mediaList)) {
+                        parsed.mediaList = parsed.mediaList.map(item => {
+                            if (item.id === "m1" && (!item.htmlContent || item.htmlContent.includes("Saat Emosi Datang Menyapa"))) {
+                                const freshM1 = DEFAULT_APP_DATA.mediaList.find(d => d.id === "m1");
+                                return freshM1 ? { ...item, ...freshM1 } : item;
+                            }
+                            if (item.id === "m4" && (!item.url || item.url.includes("gameruangemosi"))) {
+                                return { ...item, sourceType: "url", url: GAME_RUANG_EMOSI_URL };
+                            }
+                            return item;
+                        });
+                    }
+                    return parsed;
+                }
+            } catch (e) {
+                console.error("Gagal membaca localStorage:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
+        }
+
+        function saveAppData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                refreshAllUI();
+            } catch (e) {
+                showToast("Penyimpanan browser penuh! Kurangi ukuran file yang diunggah.", "error");
+            }
+        }
+
+        // Memuat Progres Siswa
+        function loadStudentProgress() {
+            try {
+                const saved = localStorage.getItem(PROGRESS_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {}
+            return {
+                visitedMediaIds: [],
+                quizAnswers: {}
+            };
+        }
+
+        function saveStudentProgress() {
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify(studentProgress));
+            updateProgressUI();
+        }
+
+        // =========================================================
+        // NAVIGASI & MENU HAMBURGER (GARIS 3 KANAN ATAS)
+        // =========================================================
+        function toggleDrawer() {
+            const drawer = document.getElementById("nav-drawer");
+            const backdrop = document.getElementById("drawer-backdrop");
+            const isClosed = drawer.classList.contains("translate-x-full");
+
+            if (isClosed) {
+                drawer.classList.remove("translate-x-full");
+                backdrop.classList.remove("hidden");
+            } else {
+                closeDrawer();
+            }
+        }
+
+        function closeDrawer() {
+            document.getElementById("nav-drawer").classList.add("translate-x-full");
+            document.getElementById("drawer-backdrop").classList.add("hidden");
+        }
+
+        function navigateTo(sectionName) {
+            closeDrawer();
+
+            document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+
+            const target = document.getElementById(`view-${sectionName}`);
+            if (target) {
+                target.classList.remove("hidden");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                if (btn.dataset.nav === sectionName) {
+                    btn.classList.add("bg-teal-50", "text-teal-800", "ring-1", "ring-teal-200");
+                } else {
+                    btn.classList.remove("bg-teal-50", "text-teal-800", "ring-1", "ring-teal-200");
+                }
+            });
+
+            if (sectionName === "media") {
+                renderMediaSection();
+            } else if (sectionName === "soal") {
+                renderQuizSection();
+            } else if (sectionName === "lms") {
+                renderLmsSection();
+            } else if (sectionName === "guru") {
+                renderGuruSection();
+            }
+        }
+
+        function openGameDirectly() {
+            const gameItem = appData.mediaList.find(m => m.id === "m4" || m.category === "Game Interaktif");
+            if (gameItem) {
+                activeMediaId = gameItem.id;
+            }
+            navigateTo("media");
+        }
+
+        // =========================================================
+        // BERANDA: CHECK-IN PERASAAN & PROGRES
+        // =========================================================
+        function selectMood(mood) {
+            const moods = {
+                senang: {
+                    title: "Wah, senang mendengarnya! 🌟",
+                    text: "Energi positifmu luar biasa hari ini. Pertahankan semangat belajarmu dan bagikan kebaikan kepada teman-teman di sekitarmu ya!"
+                },
+                tenang: {
+                    title: "Kondisi yang sangat baik untuk belajar 🍃",
+                    text: "Perasaan yang tenang membantumu fokus memahami materi dan mengambil keputusan dengan jernih. Selamat menjelajahi RuangEmosi!"
+                },
+                lelah: {
+                    title: "Terima kasih sudah jujur dengan perasaanmu 🤍",
+                    text: "Merasa lelah itu wajar setelah beraktivitas. Jangan lupa minum air putih, tarik napas perlahan, dan pelajari materi secara santai."
+                },
+                kesal: {
+                    title: "Tidak apa-apa merasa kesal atau cemas 💙",
+                    text: "Semua perasaan itu valid. Coba buka menu Media Pembelajaran atau mainkan Game RuangEmosi untuk latihan menenangkan diri, atau ceritakan pada Guru BK jika butuh teman bicara."
+                }
+            };
+
+            document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("border-teal-500", "bg-teal-50", "shadow-xs"));
+            const activeBtn = document.getElementById(`mood-${mood}`);
+            if (activeBtn) activeBtn.classList.add("border-teal-500", "bg-teal-50", "shadow-xs");
+
+            const box = document.getElementById("mood-response");
+            document.getElementById("mood-response-title").textContent = moods[mood].title;
+            document.getElementById("mood-response-text").textContent = moods[mood].text;
+            box.classList.remove("hidden");
+        }
+
+        function updateProgressUI() {
+            const totalMedia = appData.mediaList.length;
+            const visitedCount = studentProgress.visitedMediaIds.filter(id => appData.mediaList.some(m => m.id === id)).length;
+            const mediaPct = totalMedia > 0 ? Math.round((visitedCount / totalMedia) * 100) : 0;
+
+            document.getElementById("progress-media-label").textContent = `${visitedCount} / ${totalMedia}`;
+            document.getElementById("progress-media-bar").style.width = `${mediaPct}%`;
+
+            const totalSoal = appData.questions.length;
+            const answeredCount = Object.keys(studentProgress.quizAnswers).filter(qId => appData.questions.some(q => q.id === qId)).length;
+            const soalPct = totalSoal > 0 ? Math.round((answeredCount / totalSoal) * 100) : 0;
+
+            document.getElementById("progress-soal-label").textContent = `${answeredCount} / ${totalSoal}`;
+            document.getElementById("progress-soal-bar").style.width = `${soalPct}%`;
+
+            document.getElementById("drawer-media-count").textContent = totalMedia;
+            document.getElementById("drawer-soal-count").textContent = totalSoal;
+        }
+
+        function resetStudentProgress() {
+            studentProgress = { visitedMediaIds: [], quizAnswers: {} };
+            saveStudentProgress();
+            showToast("Progres belajar siswa telah direset.", "info");
+        }
+
+        // =========================================================
+        // MEDIA PEMBELAJARAN TERPADU (SATU KLIK)
+        // =========================================================
+        function renderMediaSection() {
+            const tabsContainer = document.getElementById("media-tabs-container");
+            const gridContainer = document.getElementById("media-grid-container");
+
+            if (appData.mediaList.length === 0) {
+                tabsContainer.innerHTML = "";
+                document.getElementById("media-viewer-card").innerHTML = `<div class="p-8 text-center text-slate-500">Belum ada media pembelajaran yang ditambahkan guru.</div>`;
+                gridContainer.innerHTML = "";
+                return;
+            }
+
+            if (!activeMediaId || !appData.mediaList.some(m => m.id === activeMediaId)) {
+                activeMediaId = appData.mediaList[0].id;
+            }
+
+            if (!studentProgress.visitedMediaIds.includes(activeMediaId)) {
+                studentProgress.visitedMediaIds.push(activeMediaId);
+                saveStudentProgress();
+            }
+
+            tabsContainer.innerHTML = appData.mediaList.map(m => {
+                const isActive = m.id === activeMediaId;
+                return `
+                    <button onclick="selectActiveMedia('${m.id}')"
+                        class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-2 ${
+                            isActive
+                                ? "bg-teal-600 text-white shadow-md shadow-teal-600/20"
+                                : "bg-white text-slate-600 hover:bg-teal-50 border border-slate-200"
+                        }">
+                        <i class="fa-solid ${getCategoryIcon(m.category)}"></i>
+                        <span>${escapeHtml(m.title)}</span>
+                    </button>
+                `;
+            }).join("");
+
+            const activeMedia = appData.mediaList.find(m => m.id === activeMediaId);
+            renderMediaViewer(activeMedia);
+
+            gridContainer.innerHTML = appData.mediaList.map(m => {
+                const isActive = m.id === activeMediaId;
+                const isVisited = studentProgress.visitedMediaIds.includes(m.id);
+                return `
+                    <div onclick="selectActiveMedia('${m.id}')"
+                        class="cursor-pointer bg-white rounded-2xl p-5 border-2 transition-all hover:shadow-md ${
+                            isActive ? "border-teal-500 bg-teal-50/20" : "border-slate-100 hover:border-teal-200"
+                        }">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-50 text-sky-700">
+                                <i class="fa-solid ${getCategoryIcon(m.category)} mr-1"></i> ${escapeHtml(m.category)}
+                            </span>
+                            ${isVisited ? '<span class="text-[11px] font-semibold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Dibuka</span>' : ''}
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900">${escapeHtml(m.title)}</h4>
+                        <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(m.desc)}</p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectActiveMedia(id) {
+            activeMediaId = id;
+            renderMediaSection();
+            document.getElementById("media-viewer-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function renderMediaViewer(media) {
+            const viewer = document.getElementById("media-viewer-card");
+            let contentHtml = "";
+            const isGameMedia = media.id === "m4" || media.category === "Game Interaktif";
+
+            if (media.sourceType === "url" && media.url) {
+                const embedUrl = formatEmbedUrl(media.url);
+                const gameBanner = isGameMedia ? `
+                    <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border-b border-emerald-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Game RuangEmosi Terhubung</p>
+                                <p class="text-xs sm:text-sm text-slate-700 font-medium">Mainkan langsung di jendela di bawah atau buka layar penuh di tab baru.</p>
+                            </div>
+                        </div>
+                        <a href="${escapeHtml(media.url)}" target="_blank" rel="noopener noreferrer"
+                            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-xs shrink-0">
+                            <i class="fa-solid fa-up-right-from-square"></i> Mainkan di Tab Baru
+                        </a>
+                    </div>
+                ` : "";
+
+                const gameFallbackSim = isGameMedia ? `
+                    <div class="p-6 bg-slate-50 border-t border-slate-200">
+                        <div class="max-w-xl mx-auto bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-2xs">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Simulasi Cadangan Jika Frame Diblokir Browser</span>
+                                <span class="text-[11px] text-slate-400">Mini Latihan</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900">Situasi: Temanmu tidak sengaja menumpahkan air minum ke buku catatanmu sebelum jam pelajaran dimulai.</h4>
+                            <div class="space-y-2 mt-3" id="mini-game-options">
+                                <button onclick="document.getElementById('mini-game-feedback').innerHTML='<div class=\\'p-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-medium\\'>Kurang tepat: Membentak dapat memperkeruh suasana dan membuat konflik berkepanjangan.</div>'" 
+                                    class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">
+                                    A. Langsung memarahinya dengan suara keras di depan kelas.
+                                </button>
+                                <button onclick="document.getElementById('mini-game-feedback').innerHTML='<div class=\\'p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-medium\\'>Tepat sekali! Mengelola emosi dengan tenang dan mencari solusi bersama menunjukkan kecerdasan emosional yang baik.</div>'" 
+                                    class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-emerald-50 text-xs font-medium text-slate-700">
+                                    B. Menarik napas sebentar, mengeringkan buku bersama, dan menyampaikan perasaan dengan tenang.
+                                </button>
+                                <button onclick="document.getElementById('mini-game-feedback').innerHTML='<div class=\\'p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-medium\\'>Kurang efektif: Memendam diam tanpa komunikasi membuat teman tidak tahu solusi apa yang dibutuhkan.</div>'" 
+                                    class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">
+                                    C. Diam saja sambil menyimpan dendam sepanjang hari.
+                                </button>
+                            </div>
+                            <div id="mini-game-feedback" class="mt-3"></div>
+                        </div>
+                    </div>
+                ` : "";
+
+                contentHtml = `
+                    ${gameBanner}
+                    <div class="w-full h-[540px] sm:h-[600px] bg-slate-900">
+                        <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(media.title)}" class="w-full h-full border-0" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
+                        <span class="text-slate-500 truncate max-w-md">Sumber: ${escapeHtml(media.url)}</span>
+                        <a href="${escapeHtml(media.url)}" target="_blank" rel="noopener noreferrer" class="text-teal-600 font-bold hover:underline shrink-0">
+                            Buka di Tab Baru <i class="fa-solid fa-up-right-from-square ml-1"></i>
+                        </a>
+                    </div>
+                    ${gameFallbackSim}
+                `;
+            } else if (media.sourceType === "file" && media.fileData) {
+                if (media.fileType && media.fileType.startsWith("image/")) {
+                    contentHtml = `<div class="p-4 bg-slate-50 flex justify-center"><img src="${media.fileData}" alt="${escapeHtml(media.title)}" class="max-h-[520px] rounded-xl shadow-xs object-contain"></div>`;
+                } else if (media.fileType === "application/pdf") {
+                    contentHtml = `<iframe src="${media.fileData}" class="w-full h-[520px] border-0"></iframe>`;
+                } else if (media.fileType === "text/html") {
+                    contentHtml = `<iframe srcdoc="${escapeHtml(media.rawHtmlFromFile || '')}" class="w-full h-[480px] border-0"></iframe>`;
+                } else {
+                    contentHtml = `
+                        <div class="p-8 text-center space-y-3">
+                            <i class="fa-solid fa-file-arrow-down text-4xl text-teal-600"></i>
+                            <p class="font-bold text-slate-800">${escapeHtml(media.fileName || "Dokumen Materi")}</p>
+                            <a href="${media.fileData}" download="${escapeHtml(media.fileName || 'materi')}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold">
+                                <i class="fa-solid fa-download"></i> Unduh File Materi
+                            </a>
+                        </div>
+                    `;
+                }
+            } else {
+                contentHtml = `<div class="p-4 sm:p-6">${media.htmlContent || "<p class='text-slate-500 text-sm'>Konten belum diisi.</p>"}</div>`;
+            }
+
+            viewer.innerHTML = `
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-white to-teal-50/40">
+                    <div>
+                        <span class="text-xs font-bold text-teal-600">${escapeHtml(media.category)}</span>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900">${escapeHtml(media.title)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(media.desc)}</p>
+                    </div>
+                </div>
+                ${contentHtml}
+            `;
+        }
+
+        function formatEmbedUrl(url) {
+            try {
+                if (url.includes("youtube.com/watch?v=")) {
+                    const videoId = new URL(url).searchParams.get("v");
+                    if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+                }
+                if (url.includes("youtu.be/")) {
+                    const videoId = url.split("youtu.be/")[1].split("?")[0];
+                    if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+                }
+                if (url.includes("drive.google.com/file/d/") && url.includes("/view")) {
+                    return url.replace("/view", "/preview");
+                }
+            } catch (e) {}
+            return url;
+        }
+
+        function getCategoryIcon(cat) {
+            if (!cat) return "fa-book-open";
+            if (cat.includes("Video")) return "fa-circle-play";
+            if (cat.includes("E-Book")) return "fa-book-open-reader";
+            if (cat.includes("Infografis")) return "fa-chart-pie";
+            if (cat.includes("Game")) return "fa-gamepad";
+            return "fa-file-lines";
+        }
+
+        // =========================================================
+        // BANK SOAL INTERAKTIF
+        // =========================================================
+        function renderQuizSection() {
+            const container = document.getElementById("quiz-container");
+            const total = appData.questions.length;
+            let score = 0;
+
+            appData.questions.forEach(q => {
+                if (studentProgress.quizAnswers[q.id] === q.answer) score++;
+            });
+
+            document.getElementById("quiz-score-display").textContent = score;
+            document.getElementById("quiz-total-display").textContent = total;
+
+            if (total === 0) {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-500">Belum ada soal tersedia.</div>`;
+                return;
+            }
+
+            const letters = ["A", "B", "C", "D"];
+            container.innerHTML = appData.questions.map((q, idx) => {
+                const userSelected = studentProgress.quizAnswers[q.id];
+                const hasAnswered = userSelected !== undefined;
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnStyle = "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 text-slate-700";
+                    let badgeStyle = "bg-slate-100 text-slate-600";
+
+                    if (hasAnswered) {
+                        if (optIdx === q.answer) {
+                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
+                            badgeStyle = "bg-emerald-600 text-white";
+                        } else if (optIdx === userSelected && userSelected !== q.answer) {
+                            btnStyle = "border-rose-400 bg-rose-50 text-rose-900";
+                            badgeStyle = "bg-rose-600 text-white";
+                        } else {
+                            btnStyle = "border-slate-100 opacity-60 text-slate-500";
+                        }
+                    }
+
+                    return `
+                        <button onclick="answerQuestion('${q.id}', ${optIdx})"
+                            class="w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 text-sm ${btnStyle}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeStyle}">${letters[optIdx]}</span>
+                            <span class="pt-0.5">${escapeHtml(opt)}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                const feedbackHtml = hasAnswered ? `
+                    <div class="mt-4 p-4 rounded-2xl text-xs sm:text-sm ${
+                        userSelected === q.answer
+                            ? "bg-emerald-50 border border-emerald-200 text-emerald-900"
+                            : "bg-amber-50 border border-amber-200 text-amber-950"
+                    }">
+                        <div class="font-bold mb-1">
+                            ${userSelected === q.answer
+                                ? '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Jawabanmu Tepat!'
+                                : `<i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> Kurang Tepat (Kunci: ${letters[q.answer]})`}
+                        </div>
+                        <p class="leading-relaxed">${escapeHtml(q.explanation)}</p>
+                    </div>
+                ` : "";
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs shrink-0">Soal ${idx + 1}</span>
+                            <h3 class="font-semibold text-base text-slate-900 leading-snug">${escapeHtml(q.question)}</h3>
+                        </div>
+                        <div class="space-y-2.5">${optionsHtml}</div>
+                        ${feedbackHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function answerQuestion(qId, optIdx) {
+            studentProgress.quizAnswers[qId] = optIdx;
+            saveStudentProgress();
+            renderQuizSection();
+        }
+
+        function resetQuiz() {
+            studentProgress.quizAnswers = {};
+            saveStudentProgress();
+            renderQuizSection();
+            showToast("Latihan soal diulang dari awal.", "info");
+        }
+
+        // =========================================================
+        // KELAS DIGITAL (LMS) DENGAN GERBANG PASSWORD
+        // =========================================================
+        function handleLmsLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById("lms-password-input").value.trim();
+            if (input === appData.lms.password) {
+                isLmsUnlocked = true;
+                document.getElementById("lms-password-input").value = "";
+                document.getElementById("drawer-lms-lock").className = "fa-solid fa-lock-open text-xs text-emerald-600";
+                renderLmsSection();
+                showToast("Berhasil masuk ke Kelas Digital (LMS)!", "success");
+            } else {
+                showToast("Password Kelas Digital salah. Silakan coba lagi.", "error");
+            }
+        }
+
+        function lockLms() {
+            isLmsUnlocked = false;
+            document.getElementById("drawer-lms-lock").className = "fa-solid fa-lock text-xs text-indigo-500";
+            renderLmsSection();
+            showToast("Kelas Digital dikunci.", "info");
+        }
+
+        function renderLmsSection() {
+            const gate = document.getElementById("lms-gate");
+            const contentArea = document.getElementById("lms-content-area");
+
+            if (!isLmsUnlocked) {
+                gate.classList.remove("hidden");
+                contentArea.classList.add("hidden");
+                return;
+            }
+
+            gate.classList.add("hidden");
+            contentArea.classList.remove("hidden");
+
+            document.getElementById("lms-display-title").textContent = appData.lms.title;
+            document.getElementById("lms-display-desc").textContent = appData.lms.desc;
+
+            const renderBox = document.getElementById("lms-render-box");
+            if (appData.lms.mode === "url" && appData.lms.url) {
+                renderBox.innerHTML = `
+                    <iframe src="${escapeHtml(formatEmbedUrl(appData.lms.url))}" class="w-full h-[600px] border-0" allowfullscreen></iframe>
+                    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="text-slate-500">Tautan Eksternal LMS</span>
+                        <a href="${escapeHtml(appData.lms.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold hover:underline">Buka Halaman Penuh <i class="fa-solid fa-up-right-from-square ml-1"></i></a>
+                    </div>
+                `;
+            } else if (appData.lms.mode === "file" && appData.lms.fileData) {
+                if (appData.lms.fileType === "application/pdf") {
+                    renderBox.innerHTML = `<iframe src="${appData.lms.fileData}" class="w-full h-[600px] border-0"></iframe>`;
+                } else if (appData.lms.fileType && appData.lms.fileType.startsWith("image/")) {
+                    renderBox.innerHTML = `<div class="p-6 flex justify-center"><img src="${appData.lms.fileData}" class="max-h-[580px] rounded-xl"></div>`;
+                } else {
+                    renderBox.innerHTML = `<div class="p-8 text-center"><a href="${appData.lms.fileData}" download="${escapeHtml(appData.lms.fileName || 'dokumen-lms')}" class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">Unduh Materi LMS (${escapeHtml(appData.lms.fileName)})</a></div>`;
+                }
+            } else {
+                renderBox.innerHTML = appData.lms.htmlContent || `<div class="p-8 text-center text-slate-500">Konten HTML LMS belum diatur.</div>`;
+            }
+        }
+
+        // =========================================================
+        // DASHBOARD GURU (LOGIN, EDITOR MATERI, LMS & BANK SOAL)
+        // =========================================================
+        function handleGuruLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById("guru-password-input").value.trim();
+            if (input === appData.guruPassword) {
+                isGuruAuthenticated = true;
+                document.getElementById("guru-password-input").value = "";
+                document.getElementById("header-role-badge").innerHTML = `<i class="fa-solid fa-user-shield"></i> Mode Guru Aktif`;
+                document.getElementById("header-role-badge").className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                renderGuruSection();
+                showToast("Selamat datang di Dashboard Guru!", "success");
+            } else {
+                showToast("Password Guru salah!", "error");
+            }
+        }
+
+        function logoutGuru() {
+            isGuruAuthenticated = false;
+            document.getElementById("header-role-badge").innerHTML = `<i class="fa-solid fa-user-graduate"></i> Mode Siswa`;
+            document.getElementById("header-role-badge").className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200";
+            renderGuruSection();
+            showToast("Keluar dari Mode Guru.", "info");
+        }
+
+        function renderGuruSection() {
+            const gate = document.getElementById("guru-gate");
+            const panel = document.getElementById("guru-panel");
+
+            if (!isGuruAuthenticated) {
+                gate.classList.remove("hidden");
+                panel.classList.add("hidden");
+                return;
+            }
+
+            gate.classList.add("hidden");
+            panel.classList.remove("hidden");
+
+            renderGuruMediaList();
+            populateLmsEditorForm();
+            renderGuruSoalList();
+            populateGeneralSettingsForm();
+        }
+
+        function switchGuruTab(tab) {
+            document.querySelectorAll(".guru-section").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`guru-section-${tab}`).classList.remove("hidden");
+
+            document.querySelectorAll(".guru-tab-btn").forEach(btn => {
+                btn.className = "guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 flex items-center gap-2 whitespace-nowrap";
+            });
+            document.getElementById(`gtab-${tab}`).className = "guru-tab-btn px-5 py-3 rounded-2xl font-bold text-sm bg-emerald-600 text-white shadow-sm flex items-center gap-2 whitespace-nowrap";
+        }
+
+        // --- Editor Media Pembelajaran ---
+        function toggleMediaSourceInput() {
+            const type = document.getElementById("media-input-sourceType").value;
+            document.getElementById("source-box-url").classList.toggle("hidden", type !== "url");
+            document.getElementById("source-box-html").classList.toggle("hidden", type !== "html");
+            document.getElementById("source-box-file").classList.toggle("hidden", type !== "file");
+        }
+
+        function saveMediaItem(e) {
+            e.preventDefault();
+            const editId = document.getElementById("edit-media-id").value;
+            const title = document.getElementById("media-input-title").value.trim();
+            const category = document.getElementById("media-input-category").value;
+            const sourceType = document.getElementById("media-input-sourceType").value;
+            const desc = document.getElementById("media-input-desc").value.trim();
+            const url = document.getElementById("media-input-url").value.trim();
+            const htmlContent = document.getElementById("media-input-html").value;
+            const fileInput = document.getElementById("media-input-file");
+
+            const finalizeSave = (extraFileObj = {}) => {
+                if (editId) {
+                    const index = appData.mediaList.findIndex(m => m.id === editId);
+                    if (index !== -1) {
+                        appData.mediaList[index] = {
+                            ...appData.mediaList[index],
+                            title, category, sourceType, desc, url, htmlContent,
+                            ...extraFileObj
+                        };
+                    }
+                    showToast("Media pembelajaran berhasil diperbarui!", "success");
+                } else {
+                    const newItem = {
+                        id: "m_" + Date.now(),
+                        title, category, sourceType, desc, url, htmlContent,
+                        ...extraFileObj
+                    };
+                    appData.mediaList.push(newItem);
+                    activeMediaId = newItem.id;
+                    showToast("Media pembelajaran baru berhasil ditambahkan!", "success");
+                }
+
+                saveAppData();
+                resetMediaForm();
+                renderGuruMediaList();
+            };
+
+            if (sourceType === "file" && fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    if (file.type === "text/html" || file.name.endsWith(".html") || file.name.endsWith(".htm")) {
+                        const textReader = new FileReader();
+                        textReader.onload = function(txtEvt) {
+                            finalizeSave({
+                                fileData: evt.target.result,
+                                fileName: file.name,
+                                fileType: "text/html",
+                                rawHtmlFromFile: txtEvt.target.result
+                            });
+                        };
+                        textReader.readAsText(file);
+                    } else {
+                        finalizeSave({
+                            fileData: evt.target.result,
+                            fileName: file.name,
+                            fileType: file.type
+                        });
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                finalizeSave();
+            }
+        }
+
+        function editMediaItem(id) {
+            const item = appData.mediaList.find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById("media-form-title").textContent = `Edit Media: ${item.title}`;
+            document.getElementById("cancel-edit-media-btn").classList.remove("hidden");
+            document.getElementById("edit-media-id").value = item.id;
+            document.getElementById("media-input-title").value = item.title;
+            document.getElementById("media-input-category").value = item.category;
+            document.getElementById("media-input-sourceType").value = item.sourceType || "html";
+            document.getElementById("media-input-desc").value = item.desc;
+            document.getElementById("media-input-url").value = item.url || "";
+            document.getElementById("media-input-html").value = item.htmlContent || "";
+            if (item.fileName) {
+                document.getElementById("media-file-status").textContent = `File tersimpan saat ini: ${item.fileName}`;
+            }
+
+            toggleMediaSourceInput();
+            document.getElementById("guru-media-form").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function resetMediaForm() {
+            document.getElementById("media-form-title").textContent = "Tambah / Edit Media Pembelajaran";
+            document.getElementById("cancel-edit-media-btn").classList.add("hidden");
+            document.getElementById("edit-media-id").value = "";
+            document.getElementById("guru-media-form").reset();
+            document.getElementById("media-file-status").textContent = "Maksimal ukuran disarankan 3MB agar penyimpanan browser tetap ringan.";
+            toggleMediaSourceInput();
+        }
+
+        function deleteMediaItem(id) {
+            appData.mediaList = appData.mediaList.filter(m => m.id !== id);
+            saveAppData();
+            renderGuruMediaList();
+            showToast("Media dihapus.", "info");
+        }
+
+        function renderGuruMediaList() {
+            const list = document.getElementById("guru-media-list");
+            list.innerHTML = appData.mediaList.map(m => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-800">${escapeHtml(m.category)}</span>
+                            <span class="text-[11px] text-slate-400 uppercase font-mono">[${escapeHtml(m.sourceType)}]</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(m.title)}</h4>
+                        <p class="text-xs text-slate-500">${escapeHtml(m.desc)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editMediaItem('${m.id}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 text-xs font-bold">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
+                        <button onclick="deleteMediaItem('${m.id}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs font-bold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // --- Editor HTML & Akses LMS ---
+        function populateLmsEditorForm() {
+            document.getElementById("guru-lms-title").value = appData.lms.title;
+            document.getElementById("guru-lms-password").value = appData.lms.password;
+            document.getElementById("guru-lms-desc").value = appData.lms.desc;
+            document.getElementById("guru-lms-mode").value = appData.lms.mode || "html";
+            document.getElementById("guru-lms-html").value = appData.lms.htmlContent || "";
+            document.getElementById("guru-lms-url").value = appData.lms.url || "";
+            if (appData.lms.fileName) {
+                document.getElementById("guru-lms-file-info").textContent = `File aktif: ${appData.lms.fileName}`;
+            }
+            toggleLmsEditorMode();
+        }
+
+        function toggleLmsEditorMode() {
+            const mode = document.getElementById("guru-lms-mode").value;
+            document.getElementById("lms-editor-html-box").classList.toggle("hidden", mode !== "html");
+            document.getElementById("lms-editor-url-box").classList.toggle("hidden", mode !== "url");
+            document.getElementById("lms-editor-file-box").classList.toggle("hidden", mode !== "file");
+        }
+
+        function importHtmlFileToLms(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("guru-lms-html").value = e.target.result;
+                showToast(`Kode HTML dari "${file.name}" berhasil dimuat ke editor!`, "success");
+            };
+            reader.readAsText(file);
+        }
+
+        function saveLmsSettings(e) {
+            e.preventDefault();
+            const mode = document.getElementById("guru-lms-mode").value;
+            appData.lms.title = document.getElementById("guru-lms-title").value.trim();
+            appData.lms.password = document.getElementById("guru-lms-password").value.trim();
+            appData.lms.desc = document.getElementById("guru-lms-desc").value.trim();
+            appData.lms.mode = mode;
+            appData.lms.htmlContent = document.getElementById("guru-lms-html").value;
+            appData.lms.url = document.getElementById("guru-lms-url").value.trim();
+
+            const fileInput = document.getElementById("guru-lms-file");
+            if (mode === "file" && fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    appData.lms.fileData = evt.target.result;
+                    appData.lms.fileName = file.name;
+                    appData.lms.fileType = file.type;
+                    saveAppData();
+                    showToast("Pengaturan & File LMS berhasil disimpan!", "success");
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAppData();
+                showToast("Pengaturan & HTML LMS berhasil disimpan!", "success");
+            }
+        }
+
+        // --- Editor Bank Soal ---
+        function addNewQuestion(e) {
+            e.preventDefault();
+            const newQ = {
+                id: "q_" + Date.now(),
+                question: document.getElementById("new-q-text").value.trim(),
+                options: [
+                    document.getElementById("new-q-opt0").value.trim(),
+                    document.getElementById("new-q-opt1").value.trim(),
+                    document.getElementById("new-q-opt2").value.trim(),
+                    document.getElementById("new-q-opt3").value.trim()
+                ],
+                answer: parseInt(document.getElementById("new-q-answer").value, 10),
+                explanation: document.getElementById("new-q-exp").value.trim()
+            };
+            appData.questions.push(newQ);
+            saveAppData();
+            e.target.reset();
+            renderGuruSoalList();
+            showToast("Soal baru ditambahkan ke Bank Soal!", "success");
+        }
+
+        function deleteQuestion(id) {
+            appData.questions = appData.questions.filter(q => q.id !== id);
+            saveAppData();
+            renderGuruSoalList();
+            showToast("Soal dihapus dari Bank Soal.", "info");
+        }
+
+        function renderGuruSoalList() {
+            const list = document.getElementById("guru-soal-list");
+            const letters = ["A", "B", "C", "D"];
+            list.innerHTML = appData.questions.map((q, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex items-start justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-amber-700">Soal #${idx + 1} • Kunci: ${letters[q.answer]}</span>
+                        <p class="font-semibold text-sm text-slate-900 mt-0.5">${escapeHtml(q.question)}</p>
+                        <p class="text-xs text-slate-500 mt-1">Pembahasan: ${escapeHtml(q.explanation)}</p>
+                    </div>
+                    <button onclick="deleteQuestion('${q.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        // --- Pengaturan Umum ---
+        function populateGeneralSettingsForm() {
+            document.getElementById("set-hero-subtitle").value = appData.heroSubtitle;
+            document.getElementById("set-guru-password").value = appData.guruPassword;
+        }
+
+        function saveGeneralSettings(e) {
+            e.preventDefault();
+            appData.heroSubtitle = document.getElementById("set-hero-subtitle").value.trim();
+            appData.guruPassword = document.getElementById("set-guru-password").value.trim();
+            saveAppData();
+            showToast("Pengaturan umum & password guru diperbarui!", "success");
+        }
+
+        // --- Ekspor File HTML Mandiri ---
+        function exportStandaloneHtml() {
+            try {
+                const docClone = document.documentElement.cloneNode(true);
+                docClone.querySelector("#nav-drawer").classList.add("translate-x-full");
+                docClone.querySelector("#drawer-backdrop").classList.add("hidden");
+
+                const scriptEl = docClone.querySelector("#app-state-script");
+                const serializedData = JSON.stringify(appData, null, 2);
+                scriptEl.textContent = scriptEl.textContent.replace(
+                    /const DEFAULT_APP_DATA = [\s\S]*?;\n\n        \/\/ State Aplikasi/,
+                    `const DEFAULT_APP_DATA = ${serializedData};\n\n        // State Aplikasi`
+                );
+
+                const finalHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+                const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "index.html";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast("File index.html terbaru berhasil diunduh!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mengekspor file HTML.", "error");
+            }
+        }
+
+        // --- Reset ke Pengaturan Awal ---
+        function confirmResetDefault() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+        function executeResetDefault() {
+            localStorage.removeItem(STORAGE_KEY);
+            appData = JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
+            activeMediaId = appData.mediaList[0].id;
+            closeResetModal();
+            refreshAllUI();
+            renderGuruSection();
+            showToast("Semua data telah dikembalikan ke pengaturan awal.", "info");
+        }
+
+        // =========================================================
+        // UTILITAS & INISIALISASI
+        // =========================================================
+        function togglePasswordVisibility(inputId) {
+            const el = document.getElementById(inputId);
+            el.type = el.type === "password" ? "text" : "password";
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                info: "bg-slate-800 text-white"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                info: "fa-circle-info"
+            };
+
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function refreshAllUI() {
+            document.getElementById("hero-subtitle").textContent = appData.heroSubtitle;
+            updateProgressUI();
+            if (!document.getElementById("view-media").classList.contains("hidden")) renderMediaSection();
+            if (!document.getElementById("view-soal").classList.contains("hidden")) renderQuizSection();
+            if (!document.getElementById("view-lms").classList.contains("hidden")) renderLmsSection();
+        }
+
+        window.onload = function() {
+            refreshAllUI();
+            navigateTo("beranda");
+        };
+    </script>
+</body>
+</html>
